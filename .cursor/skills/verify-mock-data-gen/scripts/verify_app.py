@@ -59,9 +59,10 @@ def is_pid_alive(pid: int) -> bool:
             ["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"],
             capture_output=True,
             text=True,
+            errors="replace",
             check=False,
         )
-        for line in proc.stdout.splitlines():
+        for line in (proc.stdout or "").splitlines():
             stripped = line.strip()
             if stripped.startswith('"') and f'"{pid}"' in stripped.split(",")[1:2]:
                 return True
@@ -84,6 +85,7 @@ def kill_pid_only(pid: int, timeout_sec: float = 5.0) -> bool:
             ["taskkill", "/PID", str(pid), "/T", "/F"],
             capture_output=True,
             text=True,
+            errors="replace",
             check=False,
         )
     else:
@@ -124,36 +126,45 @@ def is_port_open(port: int) -> bool:
 def find_listening_pids(port: int) -> list[int] | None:
     """Returns listening PIDs for localhost port if OS tooling is available, or None if indeterminate."""
     if is_windows():
-        proc = subprocess.run(
-            [
-                "powershell",
-                "-NoProfile",
-                "-Command",
-                f"Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if proc.returncode == 0:
-            pids = []
-            for line in proc.stdout.splitlines():
-                line = line.strip()
-                if line.isdigit():
-                    val = int(line)
-                    if val > 0:
-                        pids.append(val)
-            return pids or None
+        ps_exe = shutil.which("powershell") or shutil.which("pwsh")
+        if ps_exe:
+            proc = subprocess.run(
+                [
+                    ps_exe,
+                    "-NoProfile",
+                    "-Command",
+                    f"Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess",
+                ],
+                capture_output=True,
+                text=True,
+                errors="replace",
+                check=False,
+            )
+            if proc.returncode == 0:
+                pids = [int(line.strip()) for line in (proc.stdout or "").splitlines() if line.strip().isdigit() and int(line.strip()) > 0]
+                return pids or None
+        if shutil.which("netstat"):
+            proc = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, errors="replace", check=False)
+            if proc.returncode == 0:
+                pids: list[int] = []
+                suffix = f":{port}"
+                for line in (proc.stdout or "").splitlines():
+                    parts = line.split()
+                    if len(parts) >= 5 and parts[0].upper() == "TCP" and parts[1].endswith(suffix) and parts[3].upper() == "LISTENING":
+                        if parts[4].isdigit() and int(parts[4]) > 0:
+                            pids.append(int(parts[4]))
+                return pids or None
         return None
     if shutil.which("lsof"):
         proc = subprocess.run(
             ["lsof", f"-tiTCP:{port}", "-sTCP:LISTEN"],
             capture_output=True,
             text=True,
+            errors="replace",
             check=False,
         )
         if proc.returncode in (0, 1):
-            return [int(line.strip()) for line in proc.stdout.splitlines() if line.strip().isdigit()]
+            return [int(line.strip()) for line in (proc.stdout or "").splitlines() if line.strip().isdigit()]
     return None
 
 
