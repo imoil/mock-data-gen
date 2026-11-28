@@ -12,6 +12,8 @@ public record GeneratorConfig(
         SensorPhysicsPreset physicsPreset
 ) {
 
+    public static final int MAX_DECIMAL_SCALE = 16;
+
     public GeneratorConfig {
         if (minIntervalMs < 1) {
             throw new IllegalArgumentException("minIntervalMs must be at least 1");
@@ -25,8 +27,8 @@ public record GeneratorConfig(
         if (maxPointsPerSensor < 1) {
             throw new IllegalArgumentException("maxPointsPerSensor must be at least 1");
         }
-        if (decimalScale < 0) {
-            throw new IllegalArgumentException("decimalScale must be non-negative");
+        if (decimalScale < 0 || decimalScale > MAX_DECIMAL_SCALE) {
+            throw new IllegalArgumentException("decimalScale must be between 0 and " + MAX_DECIMAL_SCALE);
         }
         if (physicsPreset == null) {
             throw new IllegalArgumentException("physicsPreset must not be null");

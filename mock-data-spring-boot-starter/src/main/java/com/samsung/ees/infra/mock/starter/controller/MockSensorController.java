@@ -4,6 +4,7 @@ import com.samsung.ees.infra.mock.core.engine.DeterministicMockGenerator;
 import com.samsung.ees.infra.mock.core.exception.InvalidMockRequestException;
 import com.samsung.ees.infra.mock.core.model.CurrentMockResponse;
 import com.samsung.ees.infra.mock.core.model.TimeSeriesMockResponse;
+import com.samsung.ees.infra.mock.starter.config.MockSensorProperties;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
@@ -22,7 +23,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  * Profile-isolated REST controller serving deterministic mock sensor data when X-Mock-Data=true.
  */
 @RestController
-@RequestMapping("#{@mockSensorProperties.basePath}")
+@RequestMapping("${ees.mock.sensor.base-path:" + MockSensorProperties.DEFAULT_BASE_PATH + "}")
 public class MockSensorController {
 
     public static final String MOCK_HEADER_NAME = "X-Mock-Data";
@@ -30,10 +31,6 @@ public class MockSensorController {
 
     private final DeterministicMockGenerator mockGenerator;
     private final Clock clock;
-
-    public MockSensorController(DeterministicMockGenerator mockGenerator) {
-        this(mockGenerator, Clock.systemUTC());
-    }
 
     public MockSensorController(DeterministicMockGenerator mockGenerator, Clock clock) {
         if (mockGenerator == null) {
@@ -46,7 +43,10 @@ public class MockSensorController {
         this.clock = clock;
     }
 
-    @GetMapping(value = "#{@mockSensorProperties.currentPath}", headers = MOCK_HEADER_CONDITION)
+    @GetMapping(
+            value = "${ees.mock.sensor.current-path:" + MockSensorProperties.DEFAULT_CURRENT_PATH + "}",
+            headers = MOCK_HEADER_CONDITION
+    )
     public ResponseEntity<CurrentMockResponse> getCurrentMockValues(
             @RequestParam(name = "sensorIds", required = false) List<String> sensorIds,
             @RequestParam(name = "intervalMs", required = false) Long intervalMs
@@ -54,7 +54,10 @@ public class MockSensorController {
         return ResponseEntity.ok(mockGenerator.generateCurrentValues(sensorIds, intervalMs));
     }
 
-    @GetMapping(value = "#{@mockSensorProperties.timeseriesPath}", headers = MOCK_HEADER_CONDITION)
+    @GetMapping(
+            value = "${ees.mock.sensor.timeseries-path:" + MockSensorProperties.DEFAULT_TIMESERIES_PATH + "}",
+            headers = MOCK_HEADER_CONDITION
+    )
     public ResponseEntity<TimeSeriesMockResponse> getTimeSeriesMockValues(
             @RequestParam(name = "sensorIds", required = false) List<String> sensorIds,
             @RequestParam(name = "from") String from,
@@ -89,7 +92,7 @@ public class MockSensorController {
     }
 
     private static long parseEpochMillis(String rawValue, String parameterName) {
-        if (rawValue == null || rawValue.isBlank()) {
+        if (rawValue.isBlank()) {
             throw new InvalidMockRequestException("'" + parameterName + "' timestamp must not be empty");
         }
         String trimmed = rawValue.trim();

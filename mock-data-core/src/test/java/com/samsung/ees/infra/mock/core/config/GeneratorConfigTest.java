@@ -55,6 +55,11 @@ class GeneratorConfigTest {
         assertThat(boundary.minIntervalMs()).isEqualTo(1L);
         assertThat(boundary.decimalScale()).isEqualTo(0);
 
+        GeneratorConfig maxScale = GeneratorConfig.builder()
+                .decimalScale(GeneratorConfig.MAX_DECIMAL_SCALE)
+                .build();
+        assertThat(maxScale.decimalScale()).isEqualTo(GeneratorConfig.MAX_DECIMAL_SCALE);
+
         assertThatThrownBy(() -> GeneratorConfig.builder().minIntervalMs(0L).build())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("minIntervalMs must be at least 1");
@@ -79,7 +84,11 @@ class GeneratorConfigTest {
 
         assertThatThrownBy(() -> GeneratorConfig.builder().decimalScale(-1).build())
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("decimalScale must be non-negative");
+                .hasMessage("decimalScale must be between 0 and 16");
+
+        assertThatThrownBy(() -> GeneratorConfig.builder().decimalScale(17).build())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("decimalScale must be between 0 and 16");
 
         assertThatThrownBy(() -> GeneratorConfig.builder().physicsPreset(null).build())
                 .isInstanceOf(IllegalArgumentException.class)

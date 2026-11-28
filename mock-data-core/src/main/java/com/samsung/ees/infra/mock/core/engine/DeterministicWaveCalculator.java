@@ -15,6 +15,7 @@ final class DeterministicWaveCalculator {
     private static final long FNV_64_PRIME = 0x100000001b3L;
     private static final long GOLDEN_GAMMA = 0x9e3779b97f4a7c15L;
     private static final double UNIFORM_DENOMINATOR = (1L << 53) + 1.0;
+    private static final MockPatternType[] PATTERNS = MockPatternType.values();
 
     private static final long SALT_BASELINE = 0x1111L;
     private static final long SALT_AMPLITUDE = 0x2222L;
@@ -39,7 +40,7 @@ final class DeterministicWaveCalculator {
      */
     PreparedSensor prepare(String sensorId) {
         long seed = fnv1a64(sensorId);
-        MockPatternType pattern = MockPatternType.fromHash(mix64(seed ^ SALT_PATTERN));
+        MockPatternType pattern = selectPattern(mix64(seed ^ SALT_PATTERN));
 
         long s0 = mix64(seed ^ SALT_BASELINE);
         long s1 = mix64(seed ^ SALT_AMPLITUDE);
@@ -115,6 +116,10 @@ final class DeterministicWaveCalculator {
                 ? (preset.anomalySpikeMultiplier() * params.amplitude())
                 : 0.0;
         return sineVal + spike;
+    }
+
+    private static MockPatternType selectPattern(long patternHash) {
+        return PATTERNS[Math.floorMod(patternHash, PATTERNS.length)];
     }
 
     private static long fnv1a64(String input) {

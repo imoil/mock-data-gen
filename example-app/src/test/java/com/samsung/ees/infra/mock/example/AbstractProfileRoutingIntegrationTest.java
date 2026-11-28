@@ -2,7 +2,9 @@ package com.samsung.ees.infra.mock.example;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -68,17 +70,18 @@ abstract class AbstractProfileRoutingIntegrationTest {
 
     @Test
     void exposesMockHeaderInOpenApiDocs() throws Exception {
-        mockMvc.perform(get("/v3/api-docs"))
+        var result = mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("X-Mock-Data")))
-                .andExpect(jsonPath("$.paths['/api/v1/sensors/current'].get.parameters[?(@.name=='X-Mock-Data')].in")
-                        .value(hasItem("header")))
-                .andExpect(jsonPath("$.paths['/api/v1/sensors/current'].get.parameters[?(@.name=='X-Mock-Data')].required")
-                        .value(hasItem(false)))
-                .andExpect(jsonPath("$.paths['/api/v1/sensors/timeseries'].get.parameters[?(@.name=='X-Mock-Data')].in")
-                        .value(hasItem("header")))
-                .andExpect(jsonPath("$.paths['/api/v1/sensors/timeseries'].get.parameters[?(@.name=='X-Mock-Data')].required")
-                        .value(hasItem(false)));
+                .andExpect(content().string(containsString("X-Mock-Data")));
+
+        for (String path : new String[]{"/api/v1/sensors/current", "/api/v1/sensors/timeseries"}) {
+            String paramBase = "$.paths['" + path + "'].get.parameters[?(@.name=='X-Mock-Data')]";
+            result.andExpect(jsonPath(paramBase + ".in").value(hasItem("header")))
+                    .andExpect(jsonPath(paramBase + ".required").value(hasItem(false)))
+                    .andExpect(jsonPath(paramBase + ".example").value(hasItem("true")))
+                    .andExpect(jsonPath(paramBase + ".description").value(hasItem(not(emptyOrNullString()))))
+                    .andExpect(jsonPath(paramBase + ".schema.default").value(hasItem("true")));
+        }
     }
 
     @Test

@@ -26,3 +26,6 @@ artifacts/
 # Python bytecode cache
 __pycache__/
 *.py[cod]
+
+# Paseo local workspace config
+paseo.json

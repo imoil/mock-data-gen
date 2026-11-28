@@ -8,18 +8,5 @@ public enum MockPatternType {
     SINE,
     STEP,
     DRIFT,
-    ANOMALY;
-
-    private static final MockPatternType[] VALUES = values();
-
-    /**
-     * Maps a 64-bit derived hash value to one of the five canonical waveform patterns.
-     *
-     * @param patternHash derived 64-bit hash
-     * @return deterministic pattern type
-     */
-    public static MockPatternType fromHash(long patternHash) {
-        int index = Math.floorMod(patternHash, VALUES.length);
-        return VALUES[index];
-    }
+    ANOMALY
 }

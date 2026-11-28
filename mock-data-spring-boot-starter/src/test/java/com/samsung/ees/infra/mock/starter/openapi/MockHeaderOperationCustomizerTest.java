@@ -3,10 +3,13 @@ package com.samsung.ees.infra.mock.starter.openapi;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import java.lang.reflect.Method;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.method.HandlerMethod;
 
 class MockHeaderOperationCustomizerTest {
@@ -53,6 +56,44 @@ class MockHeaderOperationCustomizerTest {
     }
 
     @Test
+    void enrichesSpringdocPrefilledHeaderSchemaWithDefaultAndMetadata() throws NoSuchMethodException {
+        MockDummyController mockController = new MockDummyController();
+        Method method = MockDummyController.class.getMethod("current");
+        HandlerMethod handlerMethod = new HandlerMethod(mockController, method);
+
+        Operation operation = new Operation();
+        Parameter prefilled = new Parameter()
+                .in("header")
+                .name(MockHeaderOperationCustomizer.MOCK_HEADER_NAME)
+                .schema(new StringSchema()._enum(List.of("true")));
+        operation.addParametersItem(prefilled);
+
+        customizer.customize(operation, handlerMethod);
+
+        assertThat(operation.getParameters()).hasSize(1);
+        Parameter headerParam = operation.getParameters().get(0);
+        assertThat(headerParam.getRequired()).isFalse();
+        assertThat(headerParam.getExample()).isEqualTo("true");
+        assertThat(headerParam.getDescription()).isNotBlank();
+        assertThat((Object) headerParam.getSchema().getEnum()).isEqualTo(List.of("true"));
+        assertThat(headerParam.getSchema().getDefault()).isEqualTo("true");
+    }
+
+    @Test
+    void addsOptionalHeaderParameterForClassLevelMockHeaderMapping() throws NoSuchMethodException {
+        ClassLevelMockDummyController controller = new ClassLevelMockDummyController();
+        Method method = ClassLevelMockDummyController.class.getMethod("current");
+        Operation operation = new Operation();
+
+        customizer.customize(operation, new HandlerMethod(controller, method));
+
+        assertThat(operation.getParameters()).hasSize(1);
+        Parameter headerParam = operation.getParameters().get(0);
+        assertThat(headerParam.getName()).isEqualTo(MockHeaderOperationCustomizer.MOCK_HEADER_NAME);
+        assertThat(headerParam.getSchema().getDefault()).isEqualTo("true");
+    }
+
+    @Test
     void skipsOperationsWithoutMockHeaderRouting() throws NoSuchMethodException {
         OperationalDummyController operationalController = new OperationalDummyController();
         Method method = OperationalDummyController.class.getMethod("getCurrentValues");
@@ -74,6 +115,15 @@ class MockHeaderOperationCustomizerTest {
         @GetMapping(value = "/timeseries", headers = "X-Mock-Data=true")
         public String timeseries() {
             return "mock-series";
+        }
+    }
+
+    @RequestMapping(headers = "X-Mock-Data=true")
+    static class ClassLevelMockDummyController {
+
+        @GetMapping("/current")
+        public String current() {
+            return "mock-current";
         }
     }
 

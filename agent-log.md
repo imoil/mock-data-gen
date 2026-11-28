@@ -412,3 +412,168 @@
   - GitHub Actions 3개 워크플로 모두 통과 확인: `Docs ToC` (`44913677567`, 6s), `CI` (`44913674347`, 37s), `pages-build-deployment` (`44913673868`)
   - `curl.exe -sI https://imoil.github.io/mock-data-gen/` (`HTTP/1.1 200 OK`) 및 `ego-browser` 라이브 접속 검증(`totalCount: "9"`, `cardCount: 9`, `previewNoteVisible: false`, `ONBOARDING.html` 링크 이동 확인) 완료
 - **변경 파일**: `agent-log.md`, `.github/workflows/docs-toc.yml` (커밋 `404ac08`, `04bcbbb` `origin/main` 푸시)
+
+
+## [2026-11-28 20:13] `DietrichGebert/ponytail` 스킬 전역 설치
+
+- **요청**: `https://github.com/DietrichGebert/ponytail` 스킬을 전역으로 설치
+- **수행 내용**:
+  - 저장소 구조 및 기존 전역 스킬 경로(`~/.agents/skills` 및 `~/.gemini/antigravity-cli/skills` 등 정션 연결) 확인
+  - `npx skills add DietrichGebert/ponytail -g -s ponytail ponytail-audit ponytail-debt ponytail-gain ponytail-help ponytail-review -y` 실행으로 6개 스킬 전역 설치 및 지원 에이전트 심볼릭 링크 연결 완료
+  - 설치된 6개 `SKILL.md` 파일 및 `~/.gemini/antigravity-cli/skills/ponytail*` 경로 확인, 임시 클론 디렉터리·터미널 정리
+- **변경 파일**: `agent-log.md` (전역 스킬 설치: `~/.agents/skills/ponytail*`)
+
+
+## [2026-11-28 20:16] `/ponytail` 세션 모드 활성화
+
+- **요청**: `/ponytail` 슬래시 커맨드 실행
+- **수행 내용**:
+  - [SKILL.md](file:///C:/Users/imoil/.gemini/antigravity-cli/skills/ponytail/SKILL.md) 지침을 읽고 `ponytail` 모드(`full` 기본 레벨)를 현재 세션에 활성화
+  - 구체적 코딩/리뷰/리팩토링 작업 요청 대기 안내
+- **변경 파일**: `agent-log.md`
+
+## [2026-11-28 20:26] `/improve-codebase-architecture` 현재 코드베이스 개선 후보 도출 및 HTML 리포트 생성
+
+- **요청**: `/improve-codebase-architecture` 실행으로 코드베이스 아키텍처 개선 항목 도출
+- **수행 내용**:
+  - `git log`, `GLOSSARY.md`, `CODING_STANDARDS.md`, `docs/adr/0001~0003` 확인 및 `research` 서브에이전트를 통해 PR #9~#12 이후 전체 모듈(`mock-data-core`, `mock-data-spring-boot-starter`, `example-app`, `scripts/`, `.cursor/skills/`) 전수 탐색
+  - 잔여 아키텍처 마찰 5건 도출: (1) Starter 설정·라우팅 seam 통합 (`Strong`), (2) Springdoc `X-Mock-Data` OpenAPI seam 정렬 (`Strong`), (3) `MockSensorController` 입력 계약 및 생성자 슬림화 (`Worth exploring`), (4) `mock-data-core` 내부 구현 은닉 및 수치 경계 가드 강화 (`Worth exploring`), (5) `example-app` YAML 중복 정리 및 `verify_app.py` URI seam 정렬 (`Speculative`)
+  - OS 임시 디렉터리에 자체 완결 HTML 리포트([architecture-review-20261128-202500.html](file:///C:/Users/imoil/AppData/Local/Temp/architecture-review-20261128-202500.html)) 생성 및 브라우저 오픈
+- **변경 파일**: `agent-log.md` (저장소 외 임시 파일 생성: `C:\Users\imoil\AppData\Local\Temp\architecture-review-20261128-202500.html`)
+
+## [2026-11-28 20:41] 후보 1 (`Starter 설정·라우팅 seam 통합`) Grilling 라운드 1 시작
+
+- **요청**: 우선 순위가 높은 항목(후보 1)부터 순차적으로 진행 요청
+- **수행 내용**:
+  - `grilling` 및 `ponytail` 원칙에 따라 후보 1(`MockSensorAutoConfiguration`, `MockSensorProperties`, `MockSensorController`)의 설계 프론티어 검토
+  - SpEL 빈 이름 결합 제거(플레이스홀더 + `@EnableConfigurationProperties(MockSensorProperties.class)`), 부분 `@Bean` 오버라이드 시 미사용 `SensorPhysicsPreset` 생성 억제 및 dead `toGeneratorConfig()` 삭제, 검증 범위에 대한 라운드 1 질문(Q1~Q3) 제시
+- **변경 파일**: `agent-log.md`
+
+## [2026-11-28 20:44] 후보 1 구현·검증 완료 및 후보 2(`Springdoc X-Mock-Data OpenAPI seam 정렬`) Grilling 라운드 1 시작
+
+- **요청**: 후보 1 라운드 1(Q1~Q3) 전체 승인 및 순차 진행
+- **수행 내용**:
+  - **후보 1 구현 및 검증 완료**:
+    - [MockSensorProperties.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-spring-boot-starter/src/main/java/com/samsung/ees/infra/mock/starter/config/MockSensorProperties.java): `DEFAULT_BASE_PATH`, `DEFAULT_CURRENT_PATH`, `DEFAULT_TIMESERIES_PATH` 상수 도입 및 미사용 0-인자 `toGeneratorConfig()` 삭제
+    - [MockSensorController.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-spring-boot-starter/src/main/java/com/samsung/ees/infra/mock/starter/controller/MockSensorController.java): `#{@mockSensorProperties.*}` SpEL을 표준 프로퍼티 플레이스홀더(`${ees.mock.sensor.*}`)로 교체
+    - [MockSensorAutoConfiguration.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-spring-boot-starter/src/main/java/com/samsung/ees/infra/mock/starter/config/MockSensorAutoConfiguration.java): `@EnableConfigurationProperties(MockSensorProperties.class)` 적용, 수동 `@Bean mockSensorProperties()` 제거, `mockSensorPhysicsPreset`에 `@ConditionalOnMissingBean({SensorPhysicsPreset.class, GeneratorConfig.class})` 적용
+    - [MockSensorAutoConfigurationTest.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-spring-boot-starter/src/test/java/com/samsung/ees/infra/mock/starter/config/MockSensorAutoConfigurationTest.java): `GeneratorConfig` 단독 오버라이드 시 `SensorPhysicsPreset` 빈 미생성 및 미사용 `ees.mock.sensor.physics.*` 무시 검증 보강
+    - `.\gradlew.bat clean check --console=plain` 통과 (`BUILD SUCCESSFUL`: `:example-app` 18, `:mock-data-core` 21, `:mock-data-spring-boot-starter` 24, 총 63건 전원 통과, Javadoc/Maven 메타데이터 검증 포함)
+  - **후보 2(`Springdoc X-Mock-Data OpenAPI seam 정렬`)** Grilling 라운드 1(Q1~Q3) 질의 시작
+- **변경 파일**: `MockSensorProperties.java`, `MockSensorController.java`, `MockSensorAutoConfiguration.java`, `MockSensorAutoConfigurationTest.java`, `agent-log.md`
+
+## [2026-11-28 20:47] 후보 2 구현·검증 완료 및 후보 3(`MockSensorController 입력 계약 및 생성자 슬림화`) Grilling 라운드 1 시작
+
+- **요청**: 후보 2 라운드 1(Q1~Q3) 전체 승인 및 순차 진행
+- **수행 내용**:
+  - **후보 2 구현 및 검증 완료**:
+    - [MockHeaderOperationCustomizer.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-spring-boot-starter/src/main/java/com/samsung/ees/infra/mock/starter/openapi/MockHeaderOperationCustomizer.java): 클래스·메서드 레벨 `@RequestMapping` `headers` 지원 및 기존 `Schema` 존재 시에도 `default == null`이면 `"true"` 보강
+    - [MockHeaderOperationCustomizerTest.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-spring-boot-starter/src/test/java/com/samsung/ees/infra/mock/starter/openapi/MockHeaderOperationCustomizerTest.java): Springdoc 프리필 `enum=["true"]` 시나리오 및 클래스 레벨 매핑 테스트 2건 추가
+    - [AbstractProfileRoutingIntegrationTest.java](file:///C:/Users/imoil/repo/mock-data-gen/example-app/src/test/java/com/samsung/ees/infra/mock/example/AbstractProfileRoutingIntegrationTest.java): `/v3/api-docs`의 `example`, `description`, `schema.default` 실제 HTTP 검증 보강
+    - [openapi-and-error-isolation.md](file:///C:/Users/imoil/repo/mock-data-gen/.cursor/skills/verify-mock-data-gen/features/openapi-and-error-isolation.md): `schema.default: "true"` 문서 동기화
+    - `.\gradlew.bat clean check --console=plain` 통과 (`BUILD SUCCESSFUL`: `:example-app` 18, `:mock-data-core` 21, `:mock-data-spring-boot-starter` 26, 총 65건 전원 통과)
+  - **후보 3(`MockSensorController 입력 계약 및 생성자 슬림화`)** Grilling 라운드 1(Q1~Q2) 질의 시작
+- **변경 파일**: `MockHeaderOperationCustomizer.java`, `MockHeaderOperationCustomizerTest.java`, `AbstractProfileRoutingIntegrationTest.java`, `.cursor/skills/verify-mock-data-gen/features/openapi-and-error-isolation.md`, `agent-log.md`
+
+## [2026-11-28 20:49] 후보 3 구현·검증 완료 및 후보 4(`mock-data-core 내부 구현 은닉 및 수치 경계 가드 강화`) Grilling 라운드 1 시작
+
+- **요청**: 후보 3 라운드 1(Q1~Q2) 전체 승인 및 순차 진행
+- **수행 내용**:
+  - **후보 3 구현 및 검증 완료**:
+    - [MockSensorController.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-spring-boot-starter/src/main/java/com/samsung/ees/infra/mock/starter/controller/MockSensorController.java): 미사용 1-인자 생성자 `MockSensorController(DeterministicMockGenerator)` 삭제 및 `parseEpochMillis`의 도달 불가 `rawValue == null` 분기 제거 (`from`/`to` `required = true` 및 OpenAPI 명세 유지)
+    - [MockSensorControllerTest.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-spring-boot-starter/src/test/java/com/samsung/ees/infra/mock/starter/controller/MockSensorControllerTest.java): 2-인자 생성자 `null` 가드 테스트(`rejectsNullGeneratorOrClockInConstructor`) 추가
+    - `.\gradlew.bat clean check --console=plain` 통과 (`BUILD SUCCESSFUL`: `:example-app` 18, `:mock-data-core` 21, `:mock-data-spring-boot-starter` 27, 총 66건 전원 통과)
+  - **후보 4(`mock-data-core 내부 구현 은닉 및 수치 경계 가드 강화`)** Grilling 라운드 1(Q1~Q3) 질의 시작
+- **변경 파일**: `MockSensorController.java`, `MockSensorControllerTest.java`, `agent-log.md`
+
+## [2026-11-28 21:02] 후보 4 구현·검증 완료 및 후보 5(`Speculative`) 진행 여부 질의
+
+- **요청**: 후보 4 라운드 1(Q1~Q3) 전체 승인 및 순차 진행
+- **수행 내용**:
+  - **후보 4 구현 및 검증 완료**:
+    - [MockPatternType.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-core/src/main/java/com/samsung/ees/infra/mock/core/domain/MockPatternType.java): 내부 해시 매핑 `fromHash(long)` 제거 (순수 5종 상수 enum으로 축소)
+    - [DeterministicWaveCalculator.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-core/src/main/java/com/samsung/ees/infra/mock/core/engine/DeterministicWaveCalculator.java): `selectPattern(long)` private 헬퍼로 패턴 선택 로직 흡수
+    - [SensorPhysicsPreset.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-core/src/main/java/com/samsung/ees/infra/mock/core/config/SensorPhysicsPreset.java): 결합 합(`baselineMin + baselineSpan`, `amplitudeMin + amplitudeSpan`, `periodMinSec + periodModSec`) 및 곱(`noiseRatio`, `drift*`, `anomaly*`)의 `Double.isFinite` 가드 추가
+    - [GeneratorConfig.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-core/src/main/java/com/samsung/ees/infra/mock/core/config/GeneratorConfig.java): `MAX_DECIMAL_SCALE = 16` 상한 도입 및 `0..16` 범위 검증 추가
+    - [GeneratorConfigTest.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-core/src/test/java/com/samsung/ees/infra/mock/core/config/GeneratorConfigTest.java), [SensorPhysicsPresetTest.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-core/src/test/java/com/samsung/ees/infra/mock/core/config/SensorPhysicsPresetTest.java): 상한 및 결합 `Infinity` 오버플로 거부 테스트 추가
+    - `.\gradlew.bat clean check --console=plain` 통과 (`BUILD SUCCESSFUL`: `:example-app` 18, `:mock-data-core` 21, `:mock-data-spring-boot-starter` 27, 총 66건 전원 통과)
+  - **후보 5(`Speculative`)** 진행 여부 및 범위 확인(Q1) 질의
+- **변경 파일**: `MockPatternType.java`, `DeterministicWaveCalculator.java`, `SensorPhysicsPreset.java`, `GeneratorConfig.java`, `GeneratorConfigTest.java`, `SensorPhysicsPresetTest.java`, `agent-log.md`
+
+## [2026-11-28 21:05] 후보 5 구현 및 전체 아키텍처 심화 5종 최종 검증 완료
+
+- **요청**: 후보 5(`example-app` YAML 중복 정리 및 `verify_app.py` URI seam 정렬) 모두 진행
+- **수행 내용**:
+  - [application-local.yml](file:///C:/Users/imoil/repo/mock-data-gen/example-app/src/main/resources/application-local.yml), [application-dev.yml](file:///C:/Users/imoil/repo/mock-data-gen/example-app/src/main/resources/application-dev.yml): Starter(`ees.mock.sensor.*`) 및 운영 컨트롤러(`app-custom-config.sensor.*`) 기본값과 중복되는 18줄 설정을 제거하고 기본값 위임 안내 주석으로 정리
+  - [verify_app.py](file:///C:/Users/imoil/repo/mock-data-gen/.cursor/skills/verify-mock-data-gen/scripts/verify_app.py): `cmd_launch`가 `prod` 프로필 또는 `ees.mock.sensor.enabled=false` 실행 시 `app-custom-config.sensor.*` 경로로 프로브/OpenAPI 검증을 수행하도록 수정
+  - 최종 전체 검증 통과:
+    - `.\gradlew.bat clean check publishToMavenLocal --console=plain`: `BUILD SUCCESSFUL` (`:example-app` 18, `:mock-data-core` 21, `:mock-data-spring-boot-starter` 27, 총 66건 전원 통과, `verifyMavenPublication`·`publishToMavenLocal` 통과)
+    - `python .cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py --skip-build`: `totalFindings: 0` (`P1_offByOneBoundary` 4, `P2_gridAlignment` 2000, `P3_slidingContinuity` 1000, `P4_currentConsistency` 1013, `P1_extreme64BitSubprocess` 15 — 총 4,032건 통과)
+    - `python -m unittest discover -s scripts -p "test_*.py" -v`: 4건 통과
+    - `python -m py_compile .cursor/skills/verify-mock-data-gen/scripts/verify_app.py`: 구문 검증 통과
+- **변경 파일**: `application-local.yml`, `application-dev.yml`, `.cursor/skills/verify-mock-data-gen/scripts/verify_app.py`, `agent-log.md`
+
+## [2026-11-28 21:07] `/ask-matt` 현재 워크플로우 현황 및 후속 작업 안내
+
+- **요청**: `/ask-matt` 기준 현재 현황 및 이후 진행할 작업 질의
+- **수행 내용**:
+  - `ask-matt`, `PHASE-BOUNDARIES.md`, `code-review`, `pr`, `retro` 스킬 지침 및 현재 저장소 상태(`main` 브랜치 워킹 트리 19개 파일 수정, 미추적 `paseo.json`, 오픈 PR·이슈 0건) 확인
+  - Codebase Health 트랙(`/improve-codebase-architecture` → 후보 1~5 구현·검증 완료) 기준 현재 위치와 권장 후속 단계(`/code-review` → 브랜치 분리·커밋·`/pr` → `/retro` 및 컨텍스트 경계 관리)를 한글로 정리해 안내
+- **변경 파일**: `agent-log.md`
+
+## [2026-11-28 21:10] `.gitignore`에 `paseo.json` 추가
+
+- **요청**: `paseo.json`을 `.gitignore`에 추가
+- **수행 내용**:
+  - [.gitignore](file:///C:/Users/imoil/repo/mock-data-gen/.gitignore)에 `paseo.json` 항목 추가 및 `git status -s`로 미추적 목록에서 제외됨을 확인
+- **변경 파일**: `.gitignore`, `agent-log.md`
+
+## [2026-11-28 21:13] `/code-review` 워킹 트리 2축 리뷰 (`Standards` + `Spec`) 완료
+
+- **요청**: `/code-review` 실행
+- **수행 내용**:
+  - `HEAD`(`main`, `1c6b087`) 대비 워킹 트리 변경분(19개 파일, `+182/-109`, `agent-log.md` 제외)을 스크래치 패치로 추출해 `Standards`·`Spec` 병렬 서브에이전트로 2축 리뷰 수행
+  - **Standards**: 문서화된 표준 위반 0건, baseline smell 0건
+  - **Spec**: 경미한 부분 동기화/테스트 공백 2건 식별 (`openapi-and-error-isolation.md` 25행 `schema.default == "true"` 동기화 누락, `SensorPhysicsPresetTest`의 `maxAmplitude * driftAmplitudeMultiplier` 오버플로 케이스 미포함), scope creep·오구현 0건
+- **변경 파일**: `agent-log.md` (스크래치 파일: `scratch/review-diff.patch`)
+
+## [2026-11-28 21:17] `/code-review` 결과 개선 필요 여부 판단 안내
+
+- **요청**: 리뷰 결과 기준 추가 개선할 내용이 있는지 질의
+- **수행 내용**:
+  - `Standards` 축(위반·스멜 0건)은 추가 수정 불필요함을 안내하고, `Spec` 축의 경미한 2건(`openapi-and-error-isolation.md` 25행 `schema.default == "true"` 동기화, `SensorPhysicsPresetTest.java`의 `maxAmplitude * driftAmplitudeMultiplier` 오버플로 테스트 1건 추가)만 반영하면 충분함을 정리
+- **변경 파일**: `agent-log.md`
+
+## [2026-11-28 21:18] `/code-review` 지적 2건 보완 및 `clean check` 통과
+
+- **요청**: 리뷰에서 도출된 경미한 Spec 보완 2건 반영
+- **수행 내용**:
+  - [openapi-and-error-isolation.md](file:///C:/Users/imoil/repo/mock-data-gen/.cursor/skills/verify-mock-data-gen/features/openapi-and-error-isolation.md): 25행 `Driving it with verify_app.py` 기대값 목록에 `schema.default == "true"` 동기화
+  - [SensorPhysicsPresetTest.java](file:///C:/Users/imoil/repo/mock-data-gen/mock-data-core/src/test/java/com/samsung/ees/infra/mock/core/config/SensorPhysicsPresetTest.java): `maxAmplitude * driftAmplitudeMultiplier` 결합 오버플로 거부 테스트 케이스 추가
+  - `.\gradlew.bat clean check --console=plain` 통과 (`BUILD SUCCESSFUL`: `:example-app` 18, `:mock-data-core` 21, `:mock-data-spring-boot-starter` 27, 총 66건 전원 통과)
+- **변경 파일**: `.cursor/skills/verify-mock-data-gen/features/openapi-and-error-isolation.md`, `mock-data-core/src/test/java/com/samsung/ees/infra/mock/core/config/SensorPhysicsPresetTest.java`, `agent-log.md`
+
+## [2026-11-28 21:24] `/retro` 세션 회고 및 에이전트 환경·가드레일 개선 후보 도출
+
+- **요청**: `/retro` 실행
+- **수행 내용**:
+  - `retro` 및 `writing-for-agents` 지침에 따라 현재 세션 로그(`run_command` 실패, 서브에이전트 60초 타임아웃, `MockHeaderOperationCustomizerTest` raw `List` 컴파일 오류, `openapi-and-error-isolation.md` 2중 명세 드리프트, 미연결 검증 스크립트)와 `AGENTS.md`·`CODING_STANDARDS.md`·`.github/workflows/ci.yml` 점검
+  - 우선순위(심각도) 순으로 4개 카테고리(Automated checks, Tool economy / Information access, Navigation, Coding standards)의 개선 후보를 정리해 사용자 검토 요청
+- **변경 파일**: `agent-log.md`
+
+## [2026-11-28 21:28] `/retro` 회고 개선 사항 저장소 반영 완료
+
+- **요청**: 도출된 `/retro` 회고 내용을 모두 반영
+- **수행 내용**:
+  - [ci.yml](file:///C:/Users/imoil/repo/mock-data-gen/.github/workflows/ci.yml): `actions/setup-python@v5` (`3.12`) 및 `python3 .cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py --skip-build` 단계 추가
+  - [AGENTS.md](file:///C:/Users/imoil/repo/mock-data-gen/AGENTS.md): `Extra verifiers` 포인터(`run_verify.py`, `verify-mock-data-gen/SKILL.md`, `generate_docs_toc.py --check`) 및 `Shell / subagents`(`git --no-pager`, 스크래치 패치 전달) 안내 추가
+  - [openapi-and-error-isolation.md](file:///C:/Users/imoil/repo/mock-data-gen/.cursor/skills/verify-mock-data-gen/features/openapi-and-error-isolation.md): 25행의 중복 `/v3/api-docs` 스키마 나열을 7행(`openapi-header-present`) 참조로 통합
+  - [CODING_STANDARDS.md](file:///C:/Users/imoil/repo/mock-data-gen/CODING_STANDARDS.md): `MockSensorController` 내 Springdoc 어노테이션 비사용·`@RequestParam` `required` 유지 및 `MockMvc` `/v3/api-docs` 메타데이터 검증 기준 보강
+- **변경 파일**: `.github/workflows/ci.yml`, `AGENTS.md`, `.cursor/skills/verify-mock-data-gen/features/openapi-and-error-isolation.md`, `CODING_STANDARDS.md`, `agent-log.md`
+
+## [2026-11-28 21:29] `/pr` 브랜치 분리(`refactor/architecture-deepening-2`), 커밋 및 PR 생성 진행
+
+- **요청**: 브랜치 분리·커밋·PR 생성(`/pr`) 진행
+- **수행 내용**:
+  - `refactor/architecture-deepening-2` 브랜치 생성, 전체 개선·리뷰·회고 변경분 스테이징 및 커밋, `origin` 푸시 및 `/pr` 템플릿으로 Pull Request 생성 진행
+- **변경 파일**: `agent-log.md` (커밋·PR 반영 대상 전체 변경 파일 포함)

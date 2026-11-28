@@ -1,12 +1,15 @@
 package com.samsung.ees.infra.mock.starter.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.samsung.ees.infra.mock.core.engine.DeterministicMockGenerator;
+import java.time.Clock;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +37,16 @@ class MockSensorControllerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Test
+    void rejectsNullGeneratorOrClockInConstructor() {
+        assertThatThrownBy(() -> new MockSensorController(null, Clock.systemUTC()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("mockGenerator must not be null");
+        assertThatThrownBy(() -> new MockSensorController(new DeterministicMockGenerator(), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("clock must not be null");
+    }
 
     @Test
     void returnsCurrentMockValuesWithIsoTimestampAndEpochMillis() throws Exception {
