@@ -178,9 +178,13 @@ class MockSensorAutoConfigurationTest {
     @Test
     void allowsOverridingGeneratorConfigBeanWithCustomPhysicsPreset() {
         contextRunner
-                .withPropertyValues("spring.profiles.active=local")
+                .withPropertyValues(
+                        "spring.profiles.active=local",
+                        "ees.mock.sensor.physics.noise-ratio=-1.0"
+                )
                 .withUserConfiguration(CustomGeneratorConfigConfiguration.class)
                 .run(context -> {
+                    assertThat(context).doesNotHaveBean(SensorPhysicsPreset.class);
                     assertThat(context).hasSingleBean(GeneratorConfig.class);
                     assertThat(context).hasSingleBean(DeterministicMockGenerator.class);
 

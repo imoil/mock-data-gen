@@ -244,10 +244,12 @@ def cmd_launch(args: argparse.Namespace) -> int:
         print(json.dumps({"error": f"Port {port} is already in use"}, indent=2), file=sys.stderr)
         return 1
 
-    base_path = app_args.get("ees.mock.sensor.base-path", "/api/v1/sensors")
-    current_path = app_args.get("ees.mock.sensor.current-path", "/current")
-    timeseries_path = app_args.get("ees.mock.sensor.timeseries-path", "/timeseries")
     mock_enabled = app_args.get("ees.mock.sensor.enabled", "true").lower() == "true"
+    expected_mock_active = args.profile in ("local", "dev") and mock_enabled
+    path_prefix = "ees.mock.sensor" if expected_mock_active else "app-custom-config.sensor"
+    base_path = app_args.get(f"{path_prefix}.base-path", "/api/v1/sensors")
+    current_path = app_args.get(f"{path_prefix}.current-path", "/current")
+    timeseries_path = app_args.get(f"{path_prefix}.timeseries-path", "/timeseries")
 
     run_dir.mkdir(parents=True, exist_ok=True)
     evidence_dir = evidence_dir_for(args.run_id)

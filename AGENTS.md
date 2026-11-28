@@ -20,7 +20,9 @@
 
 - **Modules**: `mock-data-core` (pure Java engine), `mock-data-spring-boot-starter` (Spring Boot 3.5.x auto-config & web layer), `example-app` (consumer demo).
 - **Verify command**: `.\gradlew.bat clean check` (Windows) / `./gradlew clean check` (POSIX); `publishToMavenLocal` for local Maven verification.
+- **Extra verifiers**: `.cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py --skip-build` (core grid/64-bit checks), `.cursor/skills/verify-mock-data-gen/SKILL.md` (live `example-app` E2E), `python scripts/generate_docs_toc.py --check` (when editing `docs/`).
 - **Coding standards (review)**: `CODING_STANDARDS.md`
+- **Shell / subagents**: Use `git --no-pager` for log/diff output; pass large diffs via scratch patch files so read-only subagents avoid shell calls.
 - **Windows git worktrees**: Place worktrees under a short root (e.g. `C:\Users\imoil\repo\_wt\<branch>`) to avoid Windows `MAX_PATH` failures on deep Java package/resource paths.
 
 ## Agent skills

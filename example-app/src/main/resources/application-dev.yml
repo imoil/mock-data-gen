@@ -1,18 +1,1 @@
-app-custom-config:
-  sensor:
-    base-path: /api/v1/sensors
-    current-path: /current
-    timeseries-path: /timeseries
-
-ees:
-  mock:
-    sensor:
-      enabled: true
-      base-path: /api/v1/sensors
-      current-path: /current
-      timeseries-path: /timeseries
-      default-current-interval-ms: 1000
-      default-series-interval-ms: 10000
-      min-interval-ms: 100
-      max-points-per-sensor: 10000
-      decimal-scale: 2
+# dev 프로필에서는 별도 오버라이드 없이 Starter(ees.mock.sensor.*) 및 운영 컨트롤러(app-custom-config.sensor.*) 기본값을 사용한다.

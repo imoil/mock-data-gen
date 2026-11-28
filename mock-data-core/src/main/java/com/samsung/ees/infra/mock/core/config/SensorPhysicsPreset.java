@@ -20,32 +20,40 @@ public record SensorPhysicsPreset(
 ) {
 
     public SensorPhysicsPreset {
-        if (!Double.isFinite(baselineMin) || !Double.isFinite(baselineSpan)) {
+        if (!Double.isFinite(baselineMin) || !Double.isFinite(baselineSpan)
+                || !Double.isFinite(baselineMin + baselineSpan)) {
             throw new IllegalArgumentException("baseline bounds must be finite");
         }
         if (baselineSpan < 0) {
             throw new IllegalArgumentException("baselineSpan must be non-negative");
         }
+        double maxAmplitude = amplitudeMin + amplitudeSpan;
         if (!Double.isFinite(amplitudeMin) || !Double.isFinite(amplitudeSpan)
-                || amplitudeMin <= 0 || amplitudeSpan < 0) {
+                || !Double.isFinite(maxAmplitude) || amplitudeMin <= 0 || amplitudeSpan < 0) {
             throw new IllegalArgumentException("amplitude bounds must be positive");
         }
-        if (!Double.isFinite(periodMinSec) || periodMinSec <= 0 || periodModSec <= 0) {
+        double maxPeriod = periodMinSec + periodModSec;
+        if (!Double.isFinite(periodMinSec) || !Double.isFinite(maxPeriod)
+                || periodMinSec <= 0 || periodModSec <= 0) {
             throw new IllegalArgumentException("period bounds must be positive");
         }
-        if (!Double.isFinite(noiseRatio) || noiseRatio < 0) {
+        if (!Double.isFinite(noiseRatio) || noiseRatio < 0
+                || !Double.isFinite(maxAmplitude * noiseRatio)) {
             throw new IllegalArgumentException("noiseRatio must be non-negative");
         }
         if (!Double.isFinite(stepDutyCycle) || stepDutyCycle <= 0.0 || stepDutyCycle >= 1.0) {
             throw new IllegalArgumentException("stepDutyCycle must be between 0 and 1");
         }
         if (!Double.isFinite(driftPeriodMultiplier) || !Double.isFinite(driftAmplitudeMultiplier)
-                || driftPeriodMultiplier <= 0 || driftAmplitudeMultiplier < 0) {
+                || driftPeriodMultiplier <= 0 || driftAmplitudeMultiplier < 0
+                || !Double.isFinite(maxPeriod * driftPeriodMultiplier)
+                || !Double.isFinite(maxAmplitude * driftAmplitudeMultiplier)) {
             throw new IllegalArgumentException("drift multipliers must be valid");
         }
         if (!Double.isFinite(anomalyBucketSec) || !Double.isFinite(anomalySpikeMultiplier)
                 || anomalyBucketSec <= 0 || anomalyThresholdPercent < 0
-                || anomalyThresholdPercent > 100 || anomalySpikeMultiplier < 0) {
+                || anomalyThresholdPercent > 100 || anomalySpikeMultiplier < 0
+                || !Double.isFinite(maxAmplitude * anomalySpikeMultiplier)) {
             throw new IllegalArgumentException("anomaly parameters out of range");
         }
     }

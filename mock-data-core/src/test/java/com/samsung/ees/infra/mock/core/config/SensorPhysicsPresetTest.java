@@ -129,5 +129,29 @@ class SensorPhysicsPresetTest {
         assertThatThrownBy(() -> SensorPhysicsPreset.builder().noiseRatio(Double.POSITIVE_INFINITY).build())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("noiseRatio must be non-negative");
+
+        assertThatThrownBy(() -> SensorPhysicsPreset.builder().baseline(1e308, 1e308).build())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("baseline bounds must be finite");
+
+        assertThatThrownBy(() -> SensorPhysicsPreset.builder().amplitude(1e308, 1e308).build())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("amplitude bounds must be positive");
+
+        assertThatThrownBy(() -> SensorPhysicsPreset.builder().amplitude(1e200, 0.0).noiseRatio(1e200).build())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("noiseRatio must be non-negative");
+
+        assertThatThrownBy(() -> SensorPhysicsPreset.builder().period(1e308, 1).drift(10.0, 1.0).build())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("drift multipliers must be valid");
+
+        assertThatThrownBy(() -> SensorPhysicsPreset.builder().amplitude(1e200, 0.0).drift(1.0, 1e200).build())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("drift multipliers must be valid");
+
+        assertThatThrownBy(() -> SensorPhysicsPreset.builder().amplitude(1e200, 0.0).anomaly(60.0, 5, 1e200).build())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("anomaly parameters out of range");
     }
 }

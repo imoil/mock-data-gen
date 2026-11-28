@@ -11,13 +11,17 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "ees.mock.sensor")
 public class MockSensorProperties implements InitializingBean {
 
+    public static final String DEFAULT_BASE_PATH = "/api/v1/sensors";
+    public static final String DEFAULT_CURRENT_PATH = "/current";
+    public static final String DEFAULT_TIMESERIES_PATH = "/timeseries";
+
     private static final GeneratorConfig CORE_DEFAULTS = GeneratorConfig.defaults();
     private static final SensorPhysicsPreset PHYSICS_DEFAULTS = SensorPhysicsPreset.defaults();
 
     private boolean enabled = true;
-    private String basePath = "/api/v1/sensors";
-    private String currentPath = "/current";
-    private String timeseriesPath = "/timeseries";
+    private String basePath = DEFAULT_BASE_PATH;
+    private String currentPath = DEFAULT_CURRENT_PATH;
+    private String timeseriesPath = DEFAULT_TIMESERIES_PATH;
     private long defaultCurrentIntervalMs = CORE_DEFAULTS.defaultCurrentIntervalMs();
     private long defaultSeriesIntervalMs = CORE_DEFAULTS.defaultSeriesIntervalMs();
     private long minIntervalMs = CORE_DEFAULTS.minIntervalMs();
@@ -117,15 +121,6 @@ public class MockSensorProperties implements InitializingBean {
      */
     public SensorPhysicsPreset toPhysicsPreset() {
         return physics.toPreset();
-    }
-
-    /**
-     * Converts bound Spring Boot properties into a pure {@link GeneratorConfig} using bound physics defaults.
-     *
-     * @return core generator configuration
-     */
-    public GeneratorConfig toGeneratorConfig() {
-        return toGeneratorConfig(toPhysicsPreset());
     }
 
     /**

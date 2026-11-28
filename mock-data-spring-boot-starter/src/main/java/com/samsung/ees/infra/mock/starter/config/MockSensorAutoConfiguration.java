@@ -27,18 +27,12 @@ import org.springframework.context.annotation.Profile;
         havingValue = "true",
         matchIfMissing = true
 )
-@EnableConfigurationProperties
+@EnableConfigurationProperties(MockSensorProperties.class)
 @Import(MockSensorOpenApiConfiguration.class)
 public class MockSensorAutoConfiguration {
 
     @Bean
-    @ConditionalOnMissingBean
-    public MockSensorProperties mockSensorProperties() {
-        return new MockSensorProperties();
-    }
-
-    @Bean
-    @ConditionalOnMissingBean
+    @ConditionalOnMissingBean({SensorPhysicsPreset.class, GeneratorConfig.class})
     public SensorPhysicsPreset mockSensorPhysicsPreset(MockSensorProperties properties) {
         return properties.toPhysicsPreset();
     }

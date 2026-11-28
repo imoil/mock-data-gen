@@ -1,8 +1,10 @@
 package com.samsung.ees.infra.mock.starter.openapi;
 
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
+import java.lang.reflect.AnnotatedElement;
 import java.util.Arrays;
 import java.util.Optional;
 import org.springdoc.core.customizers.OperationCustomizer;
@@ -34,10 +36,12 @@ public class MockHeaderOperationCustomizer implements OperationCustomizer {
     }
 
     private boolean isMockRoutedOperation(HandlerMethod handlerMethod) {
-        RequestMapping mapping = AnnotatedElementUtils.findMergedAnnotation(
-                handlerMethod.getMethod(),
-                RequestMapping.class
-        );
+        return hasMockHeaderCondition(handlerMethod.getMethod())
+                || hasMockHeaderCondition(handlerMethod.getBeanType());
+    }
+
+    private static boolean hasMockHeaderCondition(AnnotatedElement element) {
+        RequestMapping mapping = AnnotatedElementUtils.findMergedAnnotation(element, RequestMapping.class);
         if (mapping == null) {
             return false;
         }
@@ -73,8 +77,13 @@ public class MockHeaderOperationCustomizer implements OperationCustomizer {
         if (parameter.getDescription() == null || parameter.getDescription().isBlank()) {
             parameter.setDescription(HEADER_DESCRIPTION);
         }
-        if (parameter.getSchema() == null) {
-            parameter.setSchema(new StringSchema()._default("true"));
+        Schema<?> schema = parameter.getSchema();
+        if (schema == null) {
+            schema = new StringSchema();
+            parameter.setSchema(schema);
+        }
+        if (schema.getDefault() == null) {
+            schema.setDefault("true");
         }
         if (parameter.getExample() == null) {
             parameter.setExample("true");
