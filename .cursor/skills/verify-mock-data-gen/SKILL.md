@@ -45,7 +45,7 @@ python .cursor/skills/verify-mock-data-gen/scripts/verify_app.py doctor --run-id
 3. `example-app/build/libs/example-app-*.jar` still matches the recorded SHA-256 digest.
 4. `stdout.log` confirms `Started ExampleApplication in`, `Tomcat started on port <port>`, and the expected active/default Spring profile.
 5. `GET /v3/api-docs` returns `200` and includes `X-Mock-Data` header documentation iff `profile` is `local`/`dev` and `ees.mock.sensor.enabled` is `true`.
-6. `GET <basePath><currentPath>?sensorIds=DOCTOR-PROBE` with `X-Mock-Data: true` returns `200` with `"mock": true` (`local`/`dev`) or `"mock": false` (`prod`).
+6. `GET <basePath><currentPath>?sensorIds=DOCTOR-PROBE` with `X-Mock-Data: true` returns `200` with `"mock": true` (`local`/`dev` with `enabled=true`) or `"mock": false` (`prod` or `enabled=false`).
 
 ## Drive
 

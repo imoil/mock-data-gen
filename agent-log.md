@@ -595,3 +595,22 @@
   - **수정**: [run_verify.py](file:///C:/Users/imoil/repo/mock-data-gen/.cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py)에서 `build_core()`(Gradle)와 `compile_harness()`(`javac`)를 분리해 `--skip-build` 시에도 `CORE_CLASSES` 존재 확인 후 `GridBoundsVerifier.java`를 컴파일하도록 수정
   - `build\formal-verify` 삭제 후 `python .cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py --skip-build` 재검증(`totalFindings: 0`, 4,032건 통과) 후 커밋·푸시 및 CI 통과 확인 진행
 - **변경 파일**: `.cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py`, `agent-log.md`
+
+## [2026-11-28 21:39] PR `#13` CI(`check`) 통과 및 `MERGEABLE` 확인
+
+- **요청**: CI 실패 원인 분석 및 개선 결과 확인
+- **수행 내용**:
+  - 수정 커밋(`2c2b98b`) 푸시 후 GitHub Actions `CI/check (pull_request)` 통과(`49s`) 및 `MERGEABLE`/`CLEAN` 상태 확인 완료
+- **변경 파일**: `agent-log.md` (원격 반영 완료: PR `#13` 커밋 `2c2b98b`)
+
+## [2026-11-28 21:49] `/maintain-verification-skill` 실행 (`changed` — Windows 하네스 결함 2건·문서 1건 보완 및 전체 라이브 검증 통과)
+
+- **요청**: `/maintain-verification-skill` 실행
+- **수행 내용**:
+  - 인덱스 점검(`features/README.md`와 형제 파일 4건 1:1 일치) 및 읽기 전용 `research` 서브에이전트 4개 병렬 Source wave 수행
+  - 라이브 패스 중 실제 하네스 결함 2건 포착·수정 및 `SKILL.md` 1건 보정 (편집 범위: `.cursor/skills/verify-mock-data-gen/` 전용, 제품 코드 무수정):
+    - [verify_app.py](file:///C:/Users/imoil/repo/mock-data-gen/.cursor/skills/verify-mock-data-gen/scripts/verify_app.py): (1) `find_listening_pids`에서 `powershell` 미존재 시 `FileNotFoundError` 대신 `pwsh` → `netstat -ano -p TCP` → `None` 폴백으로 전환, (2) 한국어 Windows `tasklist` CP949 출력으로 인한 `UnicodeDecodeError`를 막기 위해 `subprocess.run`에 `errors="replace"` 및 `(proc.stdout or "")` 가드 적용
+    - [SKILL.md](file:///C:/Users/imoil/repo/mock-data-gen/.cursor/skills/verify-mock-data-gen/SKILL.md): `Doctor` 6번 항목에 `local`/`dev` `enabled=false` 시 `"mock": false` 기대 조건 명확화
+  - 최종 수정 후 5개 인스턴스(`maintain-local-2`, `maintain-dev-2`, `maintain-prod-2`, `maintain-disabled-2`, `maintain-uri-2`) 모두 `doctor` `"healthy": true` 선행 후 전 기능 라이브 구동 및 `cleanup` 완료 (`LIVE_PASS_OK`, 총 19건 증거 파일 보존, `build/verify-runs` 잔여 디렉터리 `0`)
+  - 수정분을 PR `#13` 브랜치(`refactor/architecture-deepening-2`)에 커밋·푸시 진행
+- **변경 파일**: `.cursor/skills/verify-mock-data-gen/scripts/verify_app.py`, `.cursor/skills/verify-mock-data-gen/SKILL.md`, `agent-log.md` (스크래치 노트: `scratch/maintain-run-notes.md`)
