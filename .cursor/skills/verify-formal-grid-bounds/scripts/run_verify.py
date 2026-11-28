@@ -44,7 +44,7 @@ def is_windows() -> bool:
     return platform.system().lower().startswith("win")
 
 
-def build_core_and_harness() -> None:
+def build_core() -> None:
     gradlew = str(REPO_ROOT / ("gradlew.bat" if is_windows() else "gradlew"))
     proc = subprocess.run(
         [gradlew, ":mock-data-core:classes", "--console=plain"],
@@ -60,6 +60,10 @@ def build_core_and_harness() -> None:
         sys.stderr.write(proc.stderr)
         raise RuntimeError(f":mock-data-core:classes failed with exit code {proc.returncode}")
 
+
+def compile_harness() -> None:
+    if not CORE_CLASSES.is_dir():
+        raise RuntimeError(f"Missing compiled mock-data-core classes at {CORE_CLASSES}; run without --skip-build first")
     HARNESS_OUT.mkdir(parents=True, exist_ok=True)
     jc = subprocess.run(
         ["javac", "-cp", str(CORE_CLASSES), "-d", str(HARNESS_OUT), str(HARNESS_SRC)],
@@ -156,7 +160,8 @@ def main() -> int:
     args = parser.parse_args()
 
     if not args.skip_build:
-        build_core_and_harness()
+        build_core()
+    compile_harness()
 
     suite_findings = run_suite()
 

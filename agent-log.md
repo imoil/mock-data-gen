@@ -577,3 +577,21 @@
 - **수행 내용**:
   - `refactor/architecture-deepening-2` 브랜치 생성, 전체 개선·리뷰·회고 변경분 스테이징 및 커밋, `origin` 푸시 및 `/pr` 템플릿으로 Pull Request 생성 진행
 - **변경 파일**: `agent-log.md` (커밋·PR 반영 대상 전체 변경 파일 포함)
+
+## [2026-11-28 21:31] PR `#13` 생성 완료 (`refactor/architecture-deepening-2`)
+
+- **요청**: 브랜치 분리·커밋·PR 생성(`/pr`) 완료 확인
+- **수행 내용**:
+  - 브랜치 `refactor/architecture-deepening-2` 커밋(`f392c48`, 23개 파일 `+361/-112`) 및 `origin` 푸시 완료
+  - PR `#13`(`https://github.com/imoil/mock-data-gen/pull/13`) 생성 완료 (`base: main` ← `head: refactor/architecture-deepening-2`)
+- **변경 파일**: `agent-log.md` (외부 반영: PR `#13` 생성)
+
+## [2026-11-28 21:38] PR `#13` CI 실패 원인 분석 및 `run_verify.py` 수정·푸시
+
+- **요청**: CI가 실패한 원인을 분석하고 개선
+- **수행 내용**:
+  - 실패 런(`46145019706`) 로그 확인 결과, `ci.yml`의 `python3 .cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py --skip-build` 단계에서 `ClassNotFoundException: GridBoundsVerifier` 발생 확인
+  - **원인**: `run_verify.py`의 `--skip-build`가 Gradle(`:mock-data-core:classes`)뿐 아니라 `GridBoundsVerifier.java`의 `javac` 컴파일(`build/formal-verify`)까지 함께 건너뛰어, `build/formal-verify` 캐시가 없는 클린 CI 러너에서 하네스 클래스가 누락됨
+  - **수정**: [run_verify.py](file:///C:/Users/imoil/repo/mock-data-gen/.cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py)에서 `build_core()`(Gradle)와 `compile_harness()`(`javac`)를 분리해 `--skip-build` 시에도 `CORE_CLASSES` 존재 확인 후 `GridBoundsVerifier.java`를 컴파일하도록 수정
+  - `build\formal-verify` 삭제 후 `python .cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py --skip-build` 재검증(`totalFindings: 0`, 4,032건 통과) 후 커밋·푸시 및 CI 통과 확인 진행
+- **변경 파일**: `.cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py`, `agent-log.md`
