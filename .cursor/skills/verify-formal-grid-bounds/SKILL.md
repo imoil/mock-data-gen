@@ -20,15 +20,15 @@ No Java 21/25 source or bytecode formal verifier (such as OpenJML, KeY, or JBMC)
 
 ## Coverage Record & Sync Commit
 
-- **Verified sync commit:** `5965a9761cdea206368b2ca45d4e818649a99fc0`
+- **Verified sync commit:** `e3b0beba6d3e35c32b069f3660c7a5a9999836d4`
 - **Covered files and methods:**
   - [DeterministicMockGenerator.java](../../../mock-data-core/src/main/java/com/samsung/ees/infra/mock/core/engine/DeterministicMockGenerator.java): `generateCurrentValues`, `generateTimeSeries`, `resolveInterval`, `quantizeCurrent`, `buildAlignedTimestamps`
-  - [GeneratorConfig.java](../../../mock-data-core/src/main/java/com/samsung/ees/infra/mock/core/config/GeneratorConfig.java): `minIntervalMs`, `maxPointsPerSensor`, `defaultCurrentIntervalMs`, `defaultSeriesIntervalMs`
-  - [DeterministicWaveCalculator.java](../../../mock-data-core/src/main/java/com/samsung/ees/infra/mock/core/engine/DeterministicWaveCalculator.java): `prepare`, `calculate` (exercised transitively for value/pattern consistency in P3 and P4)
+  - [GeneratorConfig.java](../../../mock-data-core/src/main/java/com/samsung/ees/infra/mock/core/config/GeneratorConfig.java): `minIntervalMs`, `maxPointsPerSensor`, `defaultCurrentIntervalMs`, `defaultSeriesIntervalMs`, `decimalScale` (`0..MAX_DECIMAL_SCALE`)
+  - [DeterministicWaveCalculator.java](../../../mock-data-core/src/main/java/com/samsung/ees/infra/mock/core/engine/DeterministicWaveCalculator.java): `prepare`, `calculate`, `selectPattern` (exercised transitively for value/pattern consistency in P3 and P4)
 
 ### Checking Whether a Change Touches Verified Code
 
-Run `git diff --name-only 5965a9761cdea206368b2ca45d4e818649a99fc0..HEAD` (or include working tree changes with `git diff --name-only 5965a9761cdea206368b2ca45d4e818649a99fc0`). If any file listed above changed, re-run the check below before merging or moving the sync commit forward.
+Run `git diff --name-only e3b0beba6d3e35c32b069f3660c7a5a9999836d4..HEAD` (or include working tree changes with `git diff --name-only e3b0beba6d3e35c32b069f3660c7a5a9999836d4`). If any file listed above changed, re-run the check below before merging or moving the sync commit forward.
 
 ## Running the Check
 
@@ -38,7 +38,7 @@ python .cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py
 
 - Builds `:mock-data-core:classes` via `gradlew.bat` (or `./gradlew` on POSIX), compiles `GridBoundsVerifier.java` into `build/formal-verify/`, and runs both the in-process property suite and the `-Xmx64m` subprocess extreme-case suite.
 - Exit code `0` means zero findings across all properties. Exit code `2` (or non-zero) means at least one property failed and prints JSON `findings` with exact Java inputs.
-- Pass `--skip-build` only when `mock-data-core` classfiles are already up to date.
+- Pass `--skip-build` to skip only Gradle `:mock-data-core:classes` when `mock-data-core` classfiles are already up to date (`GridBoundsVerifier.java` is still compiled into `build/formal-verify/`).
 
 ## Scope, Bounds & Assumptions
 
@@ -48,7 +48,7 @@ python .cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py
   - `P2` grid alignment & inclusion: 9 fixed boundary `fromEpochMs` values + 1,991 seeded random windows (`intervalMs` in `[1, 120000]`, span up to `50 * intervalMs`).
   - `P3` sliding-window continuity: 1,000 seeded random overlapping window pairs.
   - `P4` current quantization & consistency: 13 boundary `nowEpochMs` values (including `Long.MIN_VALUE`, `Long.MAX_VALUE`, `-1`, `0`) + 1,000 seeded random 64-bit timestamps.
-- **Not covered:** Unbounded proof over all $2^{64} \times 2^{64}$ pairs (random + boundary sampling only); HTTP string timestamp parsing in `MockSensorController`; `DeterministicWaveCalculator` floating-point distribution or `NaN`/`Infinity` checks under custom extreme `SensorPhysicsPreset` values.
+- **Not covered:** Unbounded proof over all $2^{64} \times 2^{64}$ pairs (random + boundary sampling only); HTTP string timestamp parsing in `MockSensorController`; `GeneratorConfig.decimalScale` variation across `[0, MAX_DECIMAL_SCALE]` (fixed at default `2` in `GridBoundsVerifier`); `DeterministicWaveCalculator` floating-point distribution or `NaN`/`Infinity` checks under custom extreme `SensorPhysicsPreset` values (though `SensorPhysicsPreset` validates finite combinations at construction).
 
 ## Real Bug vs. Harness Error
 
@@ -57,7 +57,7 @@ python .cursor/skills/verify-formal-grid-bounds/scripts/run_verify.py
 
 ## Current Status
 
-All four properties (`P1`–`P4`, 4,032 total suite + subprocess cases) pass with `0` findings after replacing signed subtraction `(toEpochMs - fromEpochMs) / effectiveInterval` with unsigned 64-bit `Long.divideUnsigned`, merging overflow-safe ceiling alignment into `buildAlignedTimestamps`, and guarding `quantizeCurrent` against `Long.MIN_VALUE` underflow.
+All four properties (`P1`–`P4`, 4,032 total suite + subprocess cases) pass with `0` findings at `e3b0beba6d3e35c32b069f3660c7a5a9999836d4` after replacing signed subtraction `(toEpochMs - fromEpochMs) / effectiveInterval` with unsigned 64-bit `Long.divideUnsigned`, merging overflow-safe ceiling alignment into `buildAlignedTimestamps`, and guarding `quantizeCurrent` against `Long.MIN_VALUE` underflow.
 
 ## Updating This Skill
 

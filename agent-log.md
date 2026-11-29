@@ -614,3 +614,51 @@
   - 최종 수정 후 5개 인스턴스(`maintain-local-2`, `maintain-dev-2`, `maintain-prod-2`, `maintain-disabled-2`, `maintain-uri-2`) 모두 `doctor` `"healthy": true` 선행 후 전 기능 라이브 구동 및 `cleanup` 완료 (`LIVE_PASS_OK`, 총 19건 증거 파일 보존, `build/verify-runs` 잔여 디렉터리 `0`)
   - 수정분을 PR `#13` 브랜치(`refactor/architecture-deepening-2`)에 커밋·푸시 진행
 - **변경 파일**: `.cursor/skills/verify-mock-data-gen/scripts/verify_app.py`, `.cursor/skills/verify-mock-data-gen/SKILL.md`, `agent-log.md` (스크래치 노트: `scratch/maintain-run-notes.md`)
+
+## [2026-11-28 21:53] `/maintain-verification-skill` PR `#14` 생성 완료 (`chore/maintain-verify-skill`)
+
+- **요청**: `/maintain-verification-skill` 수정 사항 PR 반영
+- **수행 내용**:
+  - PR `#13`이 이미 `main`으로 병합(`MERGED`, `2026-11-28T12:40:29Z`)된 상태를 확인하고, `origin/main` 기준 새 브랜치 `chore/maintain-verify-skill`에 검증 스킬 수정 커밋(`e3b0beb`)을 반영 (임시 재생성된 `refactor/architecture-deepening-2` 원격·로컬 삭제)
+  - PR `#14`(`https://github.com/imoil/mock-data-gen/pull/14`) 생성 완료
+- **변경 파일**: `agent-log.md` (외부 반영: PR `#14` 생성)
+
+
+## [2026-11-29 16:04] `/maintain-formal-verification-skill` 실행 (`verify-formal-grid-bounds` — `updated` / 동기화 완료)
+
+- **요청**: `/maintain-formal-verification-skill` 실행 (및 `/usage` 입력 동시 전달)
+- **수행 내용**:
+  - 유일한 형식 검증 스킬인 [.cursor/skills/verify-formal-grid-bounds/SKILL.md](file:///C:/Users/imoil/repo/mock-data-gen/.cursor/skills/verify-formal-grid-bounds/SKILL.md)의 기존 동기화 커밋(`5965a9761cdea206368b2ca45d4e818649a99fc0`) 기준 현 상태 실행(`run_verify.py`)에서 4,032건 전원 통과(`totalFindings: 0`) 확인
+  - 동기화 커밋 이후 `HEAD`(`e3b0beba6d3e35c32b069f3660c7a5a9999836d4`)까지의 변경 커밋(`3b14893`, `f392c48`, `2c2b98b`) 전수 검토: `DeterministicMockGenerator` 무변경, `GeneratorConfig`(`MAX_DECIMAL_SCALE = 16` 상한 검증) 및 `DeterministicWaveCalculator`(`selectPattern` 인라인 리팩토링, `MockPatternType.fromHash` 제거)·`SensorPhysicsPreset`(유한성 검증 강화) 모두 P1~P4 수학/64비트 경계 속성에 영향 없음을 확인
+  - 임시 회귀 주입(`DeterministicMockGenerator.generateTimeSeries`의 `Long.divideUnsigned`를 부호 있는 나눗셈으로 일시 변경)으로 `run_verify.py`가 P1 `OutOfMemoryError` 4건(`signed-diff-overflow-symmetric`, `signed-diff-overflow-min-to-zero`, `signed-diff-overflow-full-range`, `random-64bit-0`)을 정상 탐지함을 확인 후 즉시 제품 코드 원복
+  - `SKILL.md`의 `Verified sync commit` 및 `git diff` 명령을 `e3b0beba6d3e35c32b069f3660c7a5a9999836d4`로 갱신하고 `decimalScale`·`selectPattern`·`--skip-build` 동작 및 미커버 범위(`decimalScale` `[0, 16]` 비변동) 보완
+  - 갱신 후 `run_verify.py` 및 `run_verify.py --skip-build` 재실행 모두 `totalFindings: 0`(4,032건 통과) 확인
+- **변경 파일**: `.cursor/skills/verify-formal-grid-bounds/SKILL.md`, `agent-log.md` (스크래치 패치: `formal-maintain-diff.patch`)
+
+
+## [2026-11-29 16:08] 형식 검증 결과 요약 및 개선 필요 여부 안내
+
+- **요청**: 형식 검증 결과 간단 요약 및 추가 개선 사항 질의
+- **수행 내용**:
+  - `verify-formal-grid-bounds` 검증 결과(버그 0건, P1~P4 총 4,032건 통과, 회귀 탐지 확인 및 `SKILL.md` 동기화 완료) 요약
+  - 필수 수정 사항은 없음을 안내하고, 선택적 보완 항목 2건(`GridBoundsVerifier.java`의 `decimalScale` `0`/`16` 경계 포함 여부, `MockSensorController.parseEpochMillis` 문자열 파싱 경계)과 브랜치 위생(`chore/maintain-verify-skill` → 최신 `origin/main` 기반 새 브랜치로 분리 커밋) 안내
+- **변경 파일**: `agent-log.md`
+
+
+## [2026-11-29 16:14] `/maintain-verification-skill` 실행 (`verify-mock-data-gen` — `clean`, 변경 사항 없음)
+
+- **요청**: `/maintain-verification-skill` 실행 및 변경 사항 존재 시 반영
+- **수행 내용**:
+  - 인덱스 점검([features/README.md](file:///C:/Users/imoil/repo/mock-data-gen/.cursor/skills/verify-mock-data-gen/features/README.md)과 4개 기능 파일 1:1 일치) 및 읽기 전용 `research` 서브에이전트 4개 병렬 소스 분석 수행 → 기능 드리프트 0건 확인
+  - `verify_app.py`를 통해 5개 격리 인스턴스(`maint-local`, `maint-dev`, `maint-prod`, `maint-disabled`, `maint-uri`) 모두 `doctor` `"healthy": true` 선행 확인 후 4개 기능 전체 라이브 검증 및 정리 완료 (`ALL_LIVE_PASS_OK`, `build/verify-runs` 잔여 `0`, `artifacts/verify-mock-data-gen/maint-*` 증거 31건 보존)
+  - 판정 `clean`: 문서 드리프트·하네스 결함·제품 버그 모두 없어 별도 스킬/브랜치/PR 수정 없이 종료
+- **변경 파일**: `agent-log.md` (스크래치 노트: `scratch/maintain-verification-notes.md`)
+
+
+## [2026-11-29 16:15] 검증 스킬 유지보수 변경 사항 커밋·푸시·PR 병합 (`chore/maintain-formal-verify-skill`)
+
+- **요청**: 모든 변경사항을 커밋, 푸시하고 병합
+- **수행 내용**:
+  - `origin/main`(`884e21a`) 기준 새 브랜치 `chore/maintain-formal-verify-skill` 생성 및 기존 병합 완료 로컬 브랜치(`chore/maintain-verify-skill`) 정리
+  - `.cursor/skills/verify-formal-grid-bounds/SKILL.md` 및 `agent-log.md` 변경분 커밋·푸시 후 `gh pr create`로 PR 생성, CI 확인 및 `main` 병합 진행
+- **변경 파일**: `.cursor/skills/verify-formal-grid-bounds/SKILL.md`, `agent-log.md`
